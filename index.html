@@ -6,7 +6,8 @@
 <title>Star Trader 星際操盤</title>
 <meta name="claude:search" content="用遊戲方式學台股的模擬交易 App：藏寶圖關卡、52 關超級新手課程與小測驗，教股票是什麼、一張 1,000 股、K 線與指標、ETF 存股與退休。用虛擬幣下單買賣真實台股，價格跟著每日收盤更新，有手續費、證交稅與漲跌停規則，盈虧換算成夢想清單上的東西。明亮活潑的動漫冒險風，有會進化的夥伴和鸚鵡船長導師。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&family=Noto+Sans+TC:wght@500;700&family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;
 --ink:#1d2540;--mute:#5d6787;--line:#d7deef;--panel:#fff;--soft:#eef4ff;
@@ -274,6 +275,28 @@ nav button.on .ni{transform:scale(1.2) translateY(-2px);filter:drop-shadow(0 3px
 .cover .toy .tsh{bottom:0}
 .t3hint{display:block;font-size:12px;font-weight:900;color:var(--mute);margin-top:2px}
 @media(prefers-reduced-motion:reduce){.toy .tb,.toy .tsh{animation:none!important}}
+
+/* ===== 字體：圓體遊戲標題＋Rubik 數字，取消黑色描邊 ===== */
+:root{--num:"Rubik","Chiron GoRound TC","Noto Sans TC",sans-serif;--disp:"Rubik","Chiron GoRound TC","Noto Sans TC",sans-serif;--hd:"Chiron GoRound TC","Noto Sans TC",sans-serif}
+h1,h2,h3,.pname,.card h2,.modal h2,.zone b,.lv b,.lesson h3,.sheet .head h2{font-family:var(--disp);font-weight:900;letter-spacing:.02em}
+button,.btn,.btny,.btng,.btnr,.btn2,.opt,.tabs button,nav button{font-family:var(--disp);letter-spacing:.04em}
+.btn,.btng,.btnr{text-shadow:0 1px 0 rgba(10,40,90,.35),0 2px 6px rgba(10,40,90,.18)}
+nav button{font-weight:700}
+.lab,.kpi span,.mute,.small{font-family:var(--hd);font-weight:700;letter-spacing:.03em}
+.big,.kpi b,.gift b,.it .r b,.calc b,.num{font-family:var(--num);font-weight:700;letter-spacing:-.005em}
+.pname{font-weight:800}
+.gift b{font-size:clamp(28px,9vw,40px);white-space:nowrap}
+/* 標題：白字＋藍色立體厚度（像手遊 LOGO），不用黑框 */
+.ttl{font-family:var(--disp);font-weight:800;color:#fff;-webkit-text-stroke:0;letter-spacing:.015em;line-height:1.1;
+ text-shadow:0 0 1.5px rgba(16,58,117,.85),0 2px 0 #3a92e2,0 3px 0 #2a7fd4,0 4px 0 #2370c4,0 5px 0 #1d62b3,0 6px 0 #18539e,0 7px 0 #134486,0 8px 0 #103a75,0 12px 10px rgba(12,40,96,.35),0 20px 26px rgba(12,40,96,.22)}
+.reg .ttl{letter-spacing:.02em}
+.cover h2{-webkit-text-stroke:0;font-family:var(--disp);text-shadow:0 2px 0 rgba(0,0,0,.22),0 4px 14px rgba(0,0,0,.28)}
+.fx .t{-webkit-text-stroke:0;font-weight:900;text-shadow:0 2px 0 #ffe9a3,0 4px 0 #f2a91f,0 6px 0 #d1820c,0 9px 0 #a8610a,0 16px 22px rgba(80,40,0,.4)}
+/* 小標籤：實心漸層膠囊，不用黑框 */
+.rk,.chip,.streak{border:0;font-family:var(--hd);font-weight:700;letter-spacing:.04em;padding:3px 12px}
+.rk{background:linear-gradient(180deg,#a78bfa,#7c4ddb);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(60,20,140,.35),0 3px 8px rgba(91,48,190,.35);text-shadow:0 1px 0 rgba(60,20,140,.45)}
+.streak{background:linear-gradient(180deg,#fff,#fff1e3);color:#9a4b0b;box-shadow:inset 0 1px 0 #fff,0 0 0 1.5px rgba(232,154,0,.35),0 3px 8px rgba(160,90,10,.18)}
+.chip{background:linear-gradient(180deg,#fff,#eaf2ff);color:var(--ink);box-shadow:inset 0 1px 0 #fff,0 0 0 1.5px rgba(29,37,64,.12),0 2px 6px rgba(29,37,64,.12)}
 </style>
 </head>
 <body>
@@ -1549,7 +1572,7 @@ function finishQuiz(){
   const nx=LESSONS.findIndex((_,j)=>j>i&&!done(j)&&!locked(j));
   openSheet(`<div class="head"><button class="btn2" data-act="close">‹ 返回</button><h2>測驗結果</h2></div>
   <div class="wrap" style="text-align:center;padding-top:16px">${img(pass?'captain3':'captain2','bob','height:170px;width:auto')}
-  <div class="pop" style="font-size:72px;font-weight:800;font-family:var(--num);color:${pass?'var(--coral)':'var(--mute)'};-webkit-text-stroke:2px var(--ink);line-height:1">${sc}/3</div>
+  <div class="pop" style="font-size:72px;font-weight:800;font-family:var(--num);color:${pass?'var(--coral)':'var(--mute)'};line-height:1;text-shadow:0 3px 0 #fff,0 6px 0 rgba(29,37,64,.18)">${sc}/3</div>
   <div style="font-size:30px">${'⭐'.repeat(sc)}${'☆'.repeat(3-sc)}</div>
   <h2 style="font-size:26px">${pass?(sc===3?'完美通關！':'過關！'):'再試一次就好！'}</h2><p>${pass?(gain||'已經通過過這關了'):'答對 2 題就能過關，回去看一下卡片再挑戰。'}</p>
   <div class="row" style="justify-content:center;margin-top:16px">${pass&&nx>=0?`<button class="btn" data-lesson="${nx}">下一關 ▶</button>`:''}<button class="btn2" data-${pass?`backch="${l.ch}"`:`quiz="${i}"`}>${pass?'回章節':'重新挑戰'}</button></div></div>`);
