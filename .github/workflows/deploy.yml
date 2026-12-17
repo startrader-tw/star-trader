@@ -1,0 +1,61 @@
+name: 更新行情並部署
+
+on:
+  schedule:
+    - cron: '10,40 5-13 * * 1-5'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 取得最新行情
+        id: prices
+        env:
+          SRC_B64: aHR0cHM6Ly9taWtheWxhZ2FvLmdpdGh1Yi5pby90dy1zdG9jay1zY3JlZW5lci9zdGFyLXRyYWRlci9wcmljZXMuanNvbg==
+          SELF: https://startrader-tw.github.io/star-trader/
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -u
+          SRC=$(printf '%s' "$SRC_B64" | base64 -d)
+          mkdir -p site
+          cp -r index.html img site/
+          good() { python3 -c "import json,sys; j=json.load(open(sys.argv[1])); assert len(j.get('date',''))==8 and len(j.get('stocks') or {})>500" "$1" 2>/dev/null; }
+          date_of() { python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['date'])" "$1"; }
+          have_old=0; have_new=0
+          if [ -n "$SELF" ] && curl -fs --retry 2 -o old.json "${SELF%/}/prices.json" && good old.json; then have_old=1; fi
+          if [ -n "$SRC" ] && curl -fs --retry 3 -o new.json "$SRC" && good new.json; then have_new=1; fi
+          if [ $have_new = 1 ]; then cp new.json site/prices.json; echo "行情日期 $(date_of new.json)"
+          elif [ $have_old = 1 ]; then cp old.json site/prices.json; echo "暫時拿不到新行情，沿用目前的 $(date_of old.json)"
+          else echo "拿不到行情"; exit 1; fi
+          skip=false
+          if [ "$EVENT" = schedule ] && [ $have_old = 1 ] && cmp -s site/prices.json old.json; then skip=true; echo "行情沒變，不用重新部署"; fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
+      - if: steps.prices.outputs.skip != 'true'
+        uses: actions/configure-pages@v5
+
+      - if: steps.prices.outputs.skip != 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - if: steps.prices.outputs.skip != 'true'
+        id: deploy
+        uses: actions/deploy-pages@v4
